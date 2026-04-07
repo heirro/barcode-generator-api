@@ -119,6 +119,9 @@ go test ./... -v
 
 Buat `Dockerfile` di root project:
 
+Buat `Dockerfile` dan `.dockerignore` di root project.
+
+`Dockerfile`:
 ```dockerfile
 FROM golang:1.23-alpine AS builder
 WORKDIR /app
@@ -130,21 +133,35 @@ RUN go build -o barcode-api .
 FROM alpine:latest
 WORKDIR /app
 COPY --from=builder /app/barcode-api .
-EXPOSE 3000
 CMD ["./barcode-api"]
 ```
 
-Build dan jalankan:
+`.dockerignore`:
+```
+.env
+tmp/
+.git/
+*.md
+```
+
+> **Catatan:** `.env` tidak boleh masuk ke image Docker. PORT di-pass lewat `-e` atau `--env-file` saat `docker run`.
+
+Build image:
 
 ```bash
 docker build -t barcode-api .
-docker run -p 3000:3000 barcode-api
 ```
 
-Custom port:
+Jalankan dengan port dari `.env` (misal PORT=3113):
 
 ```bash
-docker run -p 8080:8080 -e PORT=8080 barcode-api
+docker run --env-file .env -p 3113:3113 barcode-api
+```
+
+Atau tanpa `.env`, langsung lewat `-e`:
+
+```bash
+docker run -e PORT=3113 -p 3113:3113 barcode-api
 ```
 
 ### Fly.io
