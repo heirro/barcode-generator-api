@@ -58,7 +58,7 @@ func Barcode(c *fiber.Ctx) error {
 	img, err := gen.Generate(method, data, width, height)
 	if err != nil {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
-			"error": "invalid data for method " + method + ": " + err.Error(),
+			"error": "invalid data for method " + method,
 		})
 	}
 
