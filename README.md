@@ -152,16 +152,29 @@ Build image:
 docker build -t barcode-api .
 ```
 
-Jalankan dengan port dari `.env` (misal PORT=3113):
+Jalankan di background dengan port dari `.env` (misal PORT=3113):
 
 ```bash
-docker run --env-file .env -p 3113:3113 barcode-api
+docker run -d --name barcode-api --env-file .env -p 3113:3113 barcode-api
 ```
 
 Atau tanpa `.env`, langsung lewat `-e`:
 
 ```bash
-docker run -e PORT=3113 -p 3113:3113 barcode-api
+docker run -d --name barcode-api -e PORT=3113 -p 3113:3113 barcode-api
+```
+
+Cek status:
+
+```bash
+docker ps
+docker logs barcode-api
+```
+
+Stop:
+
+```bash
+docker stop barcode-api
 ```
 
 ### Fly.io
