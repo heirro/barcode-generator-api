@@ -32,7 +32,7 @@ func Barcode(c *fiber.Ctx) error {
 		})
 	}
 
-	width := 300
+	width := 0
 	if w := c.Query("width"); w != "" {
 		parsed, err := strconv.Atoi(w)
 		if err != nil || parsed <= 0 {

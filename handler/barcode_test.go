@@ -102,6 +102,21 @@ func TestBarcodeInvalidHeight(t *testing.T) {
 	}
 }
 
+func TestBarcodeAutoSize(t *testing.T) {
+	app := newApp()
+	req := httptest.NewRequest(http.MethodGet, "/api/128/Hello123", nil)
+	resp, err := app.Test(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if resp.StatusCode != http.StatusOK {
+		t.Errorf("expected 200, got %d", resp.StatusCode)
+	}
+	if ct := resp.Header.Get("Content-Type"); ct != "image/png" {
+		t.Errorf("expected Content-Type image/png, got %s", ct)
+	}
+}
+
 func TestBarcodeCustomSize(t *testing.T) {
 	app := newApp()
 	req := httptest.NewRequest(http.MethodGet, "/api/128/Hello?width=400&height=150", nil)
