@@ -55,6 +55,24 @@ func TestGenerateEmptyData(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected error for empty data, got nil")
 	}
+	if err.Error() != "data must not be empty" {
+		t.Errorf("unexpected error message: %q", err.Error())
+	}
+}
+
+func TestGenerateInvalidDimensions(t *testing.T) {
+	_, err := gen.Generate("code128", "Hello", 0, 100)
+	if err == nil {
+		t.Fatal("expected error for zero width, got nil")
+	}
+	if err.Error() != "width and height must be greater than zero" {
+		t.Errorf("unexpected error message: %q", err.Error())
+	}
+
+	_, err = gen.Generate("code128", "Hello", 300, -1)
+	if err == nil {
+		t.Fatal("expected error for negative height, got nil")
+	}
 }
 
 var _ image.Image = (image.Image)(nil) // ensure image package is used

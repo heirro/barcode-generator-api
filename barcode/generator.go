@@ -16,6 +16,9 @@ func Generate(method, data string, width, height int) (image.Image, error) {
 	if data == "" {
 		return nil, errors.New("data must not be empty")
 	}
+	if width <= 0 || height <= 0 {
+		return nil, errors.New("width and height must be greater than zero")
+	}
 
 	var bc barcode.Barcode
 	var err error
@@ -35,10 +38,5 @@ func Generate(method, data string, width, height int) (image.Image, error) {
 		return nil, err
 	}
 
-	scaled, err := barcode.Scale(bc, width, height)
-	if err != nil {
-		return nil, err
-	}
-
-	return scaled, nil
+	return barcode.Scale(bc, width, height)
 }
