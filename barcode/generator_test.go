@@ -45,6 +45,9 @@ func TestGenerateUnknownMethod(t *testing.T) {
 	if err == nil {
 		t.Fatal("expected error for unknown method, got nil")
 	}
+	if err.Error() != "method must be one of: codabar, code128, code39" {
+		t.Errorf("unexpected error message: %q", err.Error())
+	}
 }
 
 func TestGenerateEmptyData(t *testing.T) {
