@@ -17,7 +17,9 @@ func main() {
 		log.Println("no .env file found, using environment variables")
 	}
 
-	app := fiber.New()
+	app := fiber.New(fiber.Config{
+		ProxyHeader: "X-Real-IP",
+	})
 
 	app.Use(logger.New())
 	app.Use(cors.New(cors.Config{
