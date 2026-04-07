@@ -23,7 +23,7 @@ func main() {
 		AllowMethods: "GET",
 	}))
 
-	app.Get("/api", handler.Barcode)
+	app.Get("/api/:method/:data", handler.Barcode)
 
 	port := os.Getenv("PORT")
 	if port == "" {

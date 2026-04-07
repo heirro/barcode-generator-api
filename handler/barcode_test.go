@@ -13,7 +13,7 @@ import (
 
 func newApp() *fiber.App {
 	app := fiber.New()
-	app.Get("/barcode", handler.Barcode)
+	app.Get("/api/:method/:data", handler.Barcode)
 	return app
 }
 
@@ -32,7 +32,7 @@ func decodeError(t *testing.T, resp *http.Response) string {
 
 func TestBarcodeCode128Success(t *testing.T) {
 	app := newApp()
-	req := httptest.NewRequest(http.MethodGet, "/barcode?method=code128&data=Hello123", nil)
+	req := httptest.NewRequest(http.MethodGet, "/api/128/Hello123", nil)
 	resp, err := app.Test(req)
 	if err != nil {
 		t.Fatal(err)
@@ -45,10 +45,9 @@ func TestBarcodeCode128Success(t *testing.T) {
 	}
 }
 
-
 func TestBarcodeCode39Success(t *testing.T) {
 	app := newApp()
-	req := httptest.NewRequest(http.MethodGet, "/barcode?method=code39&data=HELLO", nil)
+	req := httptest.NewRequest(http.MethodGet, "/api/39/HELLO", nil)
 	resp, err := app.Test(req)
 	if err != nil {
 		t.Fatal(err)
@@ -58,39 +57,9 @@ func TestBarcodeCode39Success(t *testing.T) {
 	}
 }
 
-func TestBarcodeMissingMethod(t *testing.T) {
-	app := newApp()
-	req := httptest.NewRequest(http.MethodGet, "/barcode?data=Hello123", nil)
-	resp, err := app.Test(req)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if resp.StatusCode != http.StatusBadRequest {
-		t.Errorf("expected 400, got %d", resp.StatusCode)
-	}
-	if msg := decodeError(t, resp); msg != "parameter 'method' is required" {
-		t.Errorf("unexpected error message: %q", msg)
-	}
-}
-
-func TestBarcodeMissingData(t *testing.T) {
-	app := newApp()
-	req := httptest.NewRequest(http.MethodGet, "/barcode?method=code128", nil)
-	resp, err := app.Test(req)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if resp.StatusCode != http.StatusBadRequest {
-		t.Errorf("expected 400, got %d", resp.StatusCode)
-	}
-	if msg := decodeError(t, resp); msg != "parameter 'data' is required" {
-		t.Errorf("unexpected error message: %q", msg)
-	}
-}
-
 func TestBarcodeInvalidMethod(t *testing.T) {
 	app := newApp()
-	req := httptest.NewRequest(http.MethodGet, "/barcode?method=qrcode&data=test", nil)
+	req := httptest.NewRequest(http.MethodGet, "/api/qr/test", nil)
 	resp, err := app.Test(req)
 	if err != nil {
 		t.Fatal(err)
@@ -98,14 +67,14 @@ func TestBarcodeInvalidMethod(t *testing.T) {
 	if resp.StatusCode != http.StatusBadRequest {
 		t.Errorf("expected 400, got %d", resp.StatusCode)
 	}
-	if msg := decodeError(t, resp); msg != "method must be one of: code128, code39" {
+	if msg := decodeError(t, resp); msg != "method must be one of: 128, 39" {
 		t.Errorf("unexpected error message: %q", msg)
 	}
 }
 
 func TestBarcodeInvalidWidth(t *testing.T) {
 	app := newApp()
-	req := httptest.NewRequest(http.MethodGet, "/barcode?method=code128&data=Hello&width=abc", nil)
+	req := httptest.NewRequest(http.MethodGet, "/api/128/Hello?width=abc", nil)
 	resp, err := app.Test(req)
 	if err != nil {
 		t.Fatal(err)
@@ -120,7 +89,7 @@ func TestBarcodeInvalidWidth(t *testing.T) {
 
 func TestBarcodeInvalidHeight(t *testing.T) {
 	app := newApp()
-	req := httptest.NewRequest(http.MethodGet, "/barcode?method=code128&data=Hello&height=0", nil)
+	req := httptest.NewRequest(http.MethodGet, "/api/128/Hello?height=0", nil)
 	resp, err := app.Test(req)
 	if err != nil {
 		t.Fatal(err)
@@ -135,7 +104,7 @@ func TestBarcodeInvalidHeight(t *testing.T) {
 
 func TestBarcodeCustomSize(t *testing.T) {
 	app := newApp()
-	req := httptest.NewRequest(http.MethodGet, "/barcode?method=code128&data=Hello&width=400&height=150", nil)
+	req := httptest.NewRequest(http.MethodGet, "/api/128/Hello?width=400&height=150", nil)
 	resp, err := app.Test(req)
 	if err != nil {
 		t.Fatal(err)
@@ -148,7 +117,7 @@ func TestBarcodeCustomSize(t *testing.T) {
 func TestBarcodeInvalidDataForMethod(t *testing.T) {
 	// code39 only accepts uppercase letters, digits, and specific chars; lowercase is invalid
 	app := newApp()
-	req := httptest.NewRequest(http.MethodGet, "/barcode?method=code39&data=invalidlowercase", nil)
+	req := httptest.NewRequest(http.MethodGet, "/api/39/invalidlowercase", nil)
 	resp, err := app.Test(req)
 	if err != nil {
 		t.Fatal(err)
@@ -156,7 +125,7 @@ func TestBarcodeInvalidDataForMethod(t *testing.T) {
 	if resp.StatusCode != http.StatusBadRequest {
 		t.Errorf("expected 400, got %d", resp.StatusCode)
 	}
-	if msg := decodeError(t, resp); msg != "invalid data for method code39" {
+	if msg := decodeError(t, resp); msg != "invalid data for method 39" {
 		t.Errorf("unexpected error message: %q", msg)
 	}
 }

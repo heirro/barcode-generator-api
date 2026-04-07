@@ -10,26 +10,25 @@ import (
 	gen "barcode-api/barcode"
 )
 
-// Barcode handles GET /barcode and returns a PNG barcode image.
+var methodMap = map[string]string{
+	"128": "code128",
+	"39":  "code39",
+}
+
+// Barcode handles GET /api/:method/:data and returns a PNG barcode image.
 func Barcode(c *fiber.Ctx) error {
-	method := c.Query("method")
-	if method == "" {
+	methodParam := c.Params("method")
+	method, ok := methodMap[methodParam]
+	if !ok {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
-			"error": "parameter 'method' is required",
+			"error": "method must be one of: 128, 39",
 		})
 	}
 
-	validMethods := map[string]bool{"code128": true, "code39": true}
-	if !validMethods[method] {
-		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
-			"error": "method must be one of: code128, code39",
-		})
-	}
-
-	data := c.Query("data")
+	data := c.Params("data")
 	if data == "" {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
-			"error": "parameter 'data' is required",
+			"error": "data is required",
 		})
 	}
 
@@ -58,7 +57,7 @@ func Barcode(c *fiber.Ctx) error {
 	img, err := gen.Generate(method, data, width, height)
 	if err != nil {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
-			"error": "invalid data for method " + method,
+			"error": "invalid data for method " + methodParam,
 		})
 	}
 

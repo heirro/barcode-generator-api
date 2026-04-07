@@ -4,14 +4,14 @@ REST API untuk generate barcode image. Mendukung metode **Codabar**, **Code 128*
 
 ## API
 
-### `GET /api`
+### `GET /api/:method/:data`
 
-| Parameter | Wajib | Default | Keterangan |
-|-----------|-------|---------|------------|
-| `method`  | Ya    | —       | `code128` atau `code39` |
-| `data`    | Ya    | —       | Isi barcode |
-| `width`   | Tidak | `300`   | Lebar gambar (px, integer positif) |
-| `height`  | Tidak | `100`   | Tinggi gambar (px, integer positif) |
+| Segmen/Parameter | Wajib | Default | Keterangan |
+|------------------|-------|---------|------------|
+| `:method`        | Ya    | —       | `128` (Code 128) atau `39` (Code 39) |
+| `:data`          | Ya    | —       | Isi barcode |
+| `width`          | Tidak | `300`   | Lebar gambar (px, integer positif) |
+| `height`         | Tidak | `100`   | Tinggi gambar (px, integer positif) |
 
 **Response sukses:** `Content-Type: image/png`, body berisi PNG bytes.
 
@@ -22,9 +22,9 @@ REST API untuk generate barcode image. Mendukung metode **Codabar**, **Code 128*
 
 **Contoh:**
 ```
-GET /barcode?method=code128&data=Hello123
-GET /barcode?method=codabar&data=A1234567890B&width=400&height=120
-GET /barcode?method=code39&data=HELLO&width=250
+GET /api/128/LJN12345
+GET /api/128/LJN12345?width=300&height=100
+GET /api/39/HELLO?width=250&height=80
 ```
 
 ---
