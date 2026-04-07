@@ -45,17 +45,6 @@ func TestBarcodeCode128Success(t *testing.T) {
 	}
 }
 
-func TestBarcodeCodabarSuccess(t *testing.T) {
-	app := newApp()
-	req := httptest.NewRequest(http.MethodGet, "/barcode?method=codabar&data=A1234567890B", nil)
-	resp, err := app.Test(req)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if resp.StatusCode != http.StatusOK {
-		t.Errorf("expected 200, got %d", resp.StatusCode)
-	}
-}
 
 func TestBarcodeCode39Success(t *testing.T) {
 	app := newApp()
@@ -109,7 +98,7 @@ func TestBarcodeInvalidMethod(t *testing.T) {
 	if resp.StatusCode != http.StatusBadRequest {
 		t.Errorf("expected 400, got %d", resp.StatusCode)
 	}
-	if msg := decodeError(t, resp); msg != "method must be one of: codabar, code128, code39" {
+	if msg := decodeError(t, resp); msg != "method must be one of: code128, code39" {
 		t.Errorf("unexpected error message: %q", msg)
 	}
 }
@@ -157,9 +146,9 @@ func TestBarcodeCustomSize(t *testing.T) {
 }
 
 func TestBarcodeInvalidDataForMethod(t *testing.T) {
-	// codabar only accepts digits and specific chars; lowercase letters are invalid
+	// code39 only accepts uppercase letters, digits, and specific chars; lowercase is invalid
 	app := newApp()
-	req := httptest.NewRequest(http.MethodGet, "/barcode?method=codabar&data=invalidchars", nil)
+	req := httptest.NewRequest(http.MethodGet, "/barcode?method=code39&data=invalidlowercase", nil)
 	resp, err := app.Test(req)
 	if err != nil {
 		t.Fatal(err)
@@ -167,7 +156,7 @@ func TestBarcodeInvalidDataForMethod(t *testing.T) {
 	if resp.StatusCode != http.StatusBadRequest {
 		t.Errorf("expected 400, got %d", resp.StatusCode)
 	}
-	if msg := decodeError(t, resp); msg != "invalid data for method codabar" {
+	if msg := decodeError(t, resp); msg != "invalid data for method code39" {
 		t.Errorf("unexpected error message: %q", msg)
 	}
 }

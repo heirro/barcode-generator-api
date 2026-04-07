@@ -23,13 +23,13 @@ func main() {
 		AllowMethods: "GET",
 	}))
 
-	app.Get("/barcode", handler.Barcode)
+	app.Get("/api", handler.Barcode)
 
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "3000"
 	}
 
-	log.Printf("barcode-api listening on :%s", port)
+	log.Printf("barcode-api listening on http://localhost:%s", port)
 	log.Fatal(app.Listen(":" + port))
 }

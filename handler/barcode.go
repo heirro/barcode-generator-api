@@ -19,10 +19,10 @@ func Barcode(c *fiber.Ctx) error {
 		})
 	}
 
-	validMethods := map[string]bool{"codabar": true, "code128": true, "code39": true}
+	validMethods := map[string]bool{"code128": true, "code39": true}
 	if !validMethods[method] {
 		return c.Status(fiber.StatusBadRequest).JSON(fiber.Map{
-			"error": "method must be one of: codabar, code128, code39",
+			"error": "method must be one of: code128, code39",
 		})
 	}
 
